@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Isolation Forest | Anomaly Detection Studio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="eyebrow">MACHINE LEARNING • UNSUPERVISED LEARNING</div>
+      <h1>Anomaly Detection <span>Studio</span></h1>
+      <p>Upload a dataset, tune Isolation Forest, and explore unusual observations.</p>
+    </header>
+
+    <section class="panel controls">
+      <div class="section-heading"><div><p class="eyebrow">01 / INPUT</p><h2>Dataset & model settings</h2></div></div>
+      <form id="detect-form">
+        <label class="upload-box" for="csv-file">
+          <span class="upload-icon">↑</span>
+          <strong>Choose a CSV dataset</strong>
+          <span id="file-name">or drag and drop a .csv file here</span>
+          <input id="csv-file" name="file" type="file" accept=".csv,text/csv" required>
+        </label>
+        <div class="sample-row">
+          <span>Try an example:</span>
+          <a href="/sample_data/customer_activity.csv" download>Customer activity</a>
+          <a href="/sample_data/network_traffic.csv" download>Network traffic</a>
+        </div>
+        <div class="settings-grid">
+          <div class="setting">
+            <div class="setting-label"><label for="contamination">Contamination</label><output id="contamination-value">0.05</output></div>
+            <input id="contamination" name="contamination" type="range" min="0.01" max="0.30" step="0.01" value="0.05">
+            <small>Expected proportion of anomalies (0.01–0.30).</small>
+          </div>
+          <div class="setting">
+            <div class="setting-label"><label for="estimators">Number of estimators</label><output id="estimators-value">100</output></div>
+            <input id="estimators" name="estimators" type="range" min="50" max="500" step="10" value="100">
+            <small>Number of trees in the Isolation Forest (50–500).</small>
+          </div>
+        </div>
+        <button id="run-button" type="submit">Run anomaly detection <span>→</span></button>
+        <p class="hint">Changing either model setting automatically re-runs detection after a dataset has been uploaded.</p>
+        <div id="status" class="status" role="status"></div>
+      </form>
+    </section>
+
+    <section id="results" class="results hidden">
+      <div class="metrics">
+        <article class="metric"><span>Rows analyzed</span><strong id="rows-count">—</strong></article>
+        <article class="metric"><span>Anomalies detected</span><strong id="anomaly-count" class="anomaly-text">—</strong></article>
+        <article class="metric"><span>Normal observations</span><strong id="normal-count">—</strong></article>
+        <article class="metric"><span>Anomaly rate</span><strong id="anomaly-rate">—</strong></article>
+      </div>
+      <section class="panel chart-panel">
+        <div class="chart-heading"><div><p class="eyebrow">02 / VISUALIZATION</p><h2>Detected observations</h2><p id="chart-subtitle" class="muted"></p></div>
+          <div class="legend"><span class="dot normal"></span> Normal <span class="dot anomaly"></span> Anomaly</div>
+        </div>
+        <div id="chart" aria-label="Scatter plot of normal observations and anomalies"></div>
+      </section>
+      <section class="panel details">
+        <p class="eyebrow">03 / MODEL OUTPUT</p><h2>How to read the results</h2>
+        <p>Isolation Forest assigns each observation a label and an anomaly score. A label of <strong>Anomaly</strong> means the model isolated that row more readily than typical observations. The decision score is generally lower for more unusual points; negative scores are classified as anomalies by the fitted model.</p>
+        <p id="features-used" class="muted"></p>
+      </section>
+    </section>
+    <footer>Built with Flask, scikit-learn, and Plotly.js · Academic project</footer>
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
